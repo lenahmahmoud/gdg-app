@@ -1,10 +1,14 @@
 import { accessRole_enum } from "../../utils/enums/userEnums.js";
 import UserModel from "../../DB/models/UserModel.js";
-import { generateToken } from "../../utils/security/token.js";
+import {
+  generateAccessToken,
+  generateRefreshToken,
+} from "../../utils/security/token.js";
 import { hasEmptyFields } from "../../utils/validation/validateRequiredFields.js";
 import { validateSignUpFields } from "./validations/signup.validation.js";
 import { generateHash } from "../../utils/hash/generateHash.js";
 import { compareHash } from "../../utils/hash/compareHash.js";
+
 export const signup = async ({ name, email, password, phone, gender }) => {
   if (hasEmptyFields(name, email, password, phone, gender)) {
     throw new Error("Bad request", {
@@ -43,7 +47,7 @@ export const signup = async ({ name, email, password, phone, gender }) => {
   await UserModel.create({
     name: name.trim(),
     email: normalizedEmail,
-    password: hashedpassword,
+    passwordHash: hashedpassword,
     phone: phone ?? null,
     gender: gender ?? null,
     role: accessRole_enum.user,
@@ -63,7 +67,9 @@ export const login = async ({ email, password }) => {
 
   const normalizedEmail = email.trim().toLowerCase();
 
-  const existUser = await UserModel.findOne({ email: normalizedEmail });
+  const existUser = await UserModel.findOne({ email: normalizedEmail }).select(
+    "+passwordHash",
+  );
 
   if (!existUser || existUser.isDeleted) {
     throw new Error("invalid email or password ", {
@@ -74,7 +80,7 @@ export const login = async ({ email, password }) => {
     });
   }
 
-  const checkPass = await compareHash(password, existUser.password);
+  const checkPass = await compareHash(password, existUser.passwordHash);
   if (!checkPass) {
     throw new Error("invalid email or password ", {
       cause: {
@@ -87,6 +93,11 @@ export const login = async ({ email, password }) => {
   existUser.lastLoginAt = new Date();
   await existUser.save();
 
-  const accessToken = await generateToken(existUser._id, existUser.role);
-  return accessToken;
+  const accessToken = generateAccessToken({
+    _id: existUser._id,
+    role: existUser.role,
+  });
+  const refreshToken = generateRefreshToken({ _id: existUser._id });
+
+  return { accessToken, refreshToken };
 };
