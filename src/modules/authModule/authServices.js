@@ -38,7 +38,7 @@ export const signup = async ({ name, email, password, phone, gender }) => {
       },
     });
   }
-  const hashedpassword = generateHash(password);
+  const hashedpassword = await generateHash(password);
 
   await UserModel.create({
     name: name.trim(),
@@ -74,7 +74,7 @@ export const login = async ({ email, password }) => {
     });
   }
 
-  const checkPass = compareHash(password, existUser.password);
+  const checkPass = await compareHash(password, existUser.password);
   if (!checkPass) {
     throw new Error("invalid email or password ", {
       cause: {

@@ -25,14 +25,7 @@ export const generateToken = async (_id, role) => {
 };
 
 export const verifyToken = async (token) => {
-  if (!token) {
-    throw new Error("Unauthorized", {
-      cause: {
-        status: 401,
-        code: "TOKEN_REQUIRED",
-      },
-    });
-  }
+ 
 
   const payload = jwt.verify(token, TOKEN_SECRET_KEY);
 

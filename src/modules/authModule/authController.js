@@ -1,13 +1,11 @@
 import { Router } from "express";
 import { signup, login } from "./authServices.js";
-
 const router = Router();
 
 router.post("/signup", async (req, res, next) => {
   try {
-    await signup(req, res, next);
-    return res.json({message : "User created successfully"})
-
+    await signup(req.body);
+    return res.status(201).json({ success: true, message: "User created successfully" });
   } catch (err) {
     next(err);
   }
@@ -15,8 +13,12 @@ router.post("/signup", async (req, res, next) => {
 
 router.post("/login", async (req, res, next) => {
   try {
-    const accessToken = await login(req , res , next )
-    return res.json({message:" login successfully " , accessToken})
+    const accessToken = await login(req.body);
+    return res.status(200).json({
+      success: true,
+      message: "Logged in successfully",
+      data: { accessToken },
+    });
   } catch (err) {
     next(err);
   }
