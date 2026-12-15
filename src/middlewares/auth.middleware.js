@@ -1,5 +1,5 @@
-import UserModel from "../../DB/models/UserModel.js";
-import { verifyToken } from "../../utils/security/token.js";
+import UserModel from "../DB/models/UserModel.js";
+import { verifyToken } from "../utils/security/token.js";
 export const authentication = async (req, res, next) => {
   const token = req.headers.authorization;
 
