@@ -64,9 +64,23 @@ const buildAuthResponse = async (user) => {
   });
   const refreshToken = await createAndStoreRefreshToken(user._id);
 
+  // Check if user has an active ticket
+  let hasTicket = false;
+  try {
+    const TicketModel = (await import("../../DB/models/TicketModel.js")).default;
+    const ticket = await TicketModel.findOne({
+      userId: user._id,
+      status: "active",
+    }).lean();
+    hasTicket = !!ticket;
+  } catch {
+    hasTicket = false;
+  }
+
   return {
     accessToken,
     refreshToken,
+    hasTicket,
     user: {
       id: user._id,
       name: user.name,
@@ -357,7 +371,23 @@ export const verifyEmail = async ({ email, otp }) => {
   user.emailVerificationOtpExpiresAt = null;
   await user.save();
 
-  return { email: user.email, isEmailVerified: true };
+  // Auto-provision Student + Enrollment + Ticket if email is in HR paid sheet
+  let hasTicket = false;
+  try {
+    const { claimEligibilityForUser } = await import(
+      "../../utils/provisioning/autoProvision.js"
+    );
+    const provisionResult = await claimEligibilityForUser(user);
+    hasTicket = !!provisionResult?.ticket;
+  } catch (err) {
+    console.error("HR eligibility claim failed:", err.message);
+  }
+
+  return {
+    email: user.email,
+    isEmailVerified: true,
+    hasTicket,
+  };
 };
 
 export const resendVerification = async ({ email }) => {

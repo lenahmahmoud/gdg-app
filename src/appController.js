@@ -1,11 +1,17 @@
 import DBConnection from "./DB/DBConnection.js";
 import authRouter from "./modules/authModule/authController.js";
+import hrMembersRouter from "./modules/hrMembersModule/hrMembersController.js";
+import studentsRouter from "./modules/studentsModule/studentsController.js";
+import enrollmentsRouter from "./modules/enrollmentsModule/enrollmentsController.js";
 
 export default async function bootstrap(app, express) {
   app.use(express.json());
   await DBConnection();
 
   app.use("/api/v1/auth", authRouter);
+  app.use("/api/v1/hr-members", hrMembersRouter);
+  app.use("/api/v1/students", studentsRouter);
+  app.use("/api/v1/enrollments", enrollmentsRouter);
 
   app.use("{/*any}", (req, res) => {
     return res.status(404).json({
@@ -46,6 +52,13 @@ export default async function bootstrap(app, express) {
       status = 401;
       code = "INVALID_TOKEN";
       message = "Invalid token";
+      errors = undefined;
+    }
+
+    if (error.name === "MulterError") {
+      status = 400;
+      code = "UPLOAD_ERROR";
+      message = error.message || "File upload error";
       errors = undefined;
     }
 
