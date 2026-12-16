@@ -1,14 +1,12 @@
-import mongoose from 'mongoose';
-import { DB_URI } from '../../config/configServices.js';
+import mongoose from "mongoose";
+import { DB_URI } from "../../config/configServices.js";
 
 export default async function DBConnection() {
   try {
     await mongoose.connect(DB_URI);
-    console.log("You successfully connected to MongoDB");
-
+    console.log("db is connected");
   } catch (error) {
-    console.log("DB connected failed :");
-    throw error
-
+    console.log("db connection failed", error.message);
+    
   }
 }

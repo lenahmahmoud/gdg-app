@@ -19,12 +19,18 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: [254, "Email cannot exceed 254 characters."],
       match: [
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+        /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/,
         "Please provide a valid email address.",
       ],
     },
 
     phone: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+
+    fieldOfStudy: {
       type: String,
       trim: true,
       default: null,
@@ -76,6 +82,28 @@ const userSchema = new mongoose.Schema(
     },
 
     emailVerifiedAt: {
+      type: Date,
+      default: null,
+    },
+
+    emailVerificationOtpHash: {
+      type: String,
+      select: false,
+      default: null,
+    },
+
+    emailVerificationOtpExpiresAt: {
+      type: Date,
+      default: null,
+    },
+
+    passwordResetOtpHash: {
+      type: String,
+      select: false,
+      default: null,
+    },
+
+    passwordResetOtpExpiresAt: {
       type: Date,
       default: null,
     },
